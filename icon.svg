@@ -1,0 +1,22 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M18 5.8V30.2" stroke="url(#atomgit_chain)" stroke-width="2.1" stroke-linecap="round" />
+  <g transform="rotate(-27 18 18)">
+    <ellipse cx="18" cy="18" rx="11.2" ry="4.2" stroke="#4FB0C8" stroke-width="1.6" />
+  </g>
+  <circle cx="18" cy="18" r="3.9" fill="url(#atomgit_core)" />
+  <g transform="rotate(-27 18 18)">
+    <path d="M6.8 18A11.2 4.2 0 0 0 29.2 18" stroke="#4FB0C8" stroke-width="1.6" stroke-linecap="round" />
+  </g>
+  <circle cx="18" cy="5.8" r="2.7" fill="#8FBDF3" />
+  <circle cx="18" cy="30.2" r="2.7" fill="#4E61DB" />
+  <defs>
+    <linearGradient id="atomgit_chain" x1="18" y1="5.8" x2="18" y2="30.2" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#93BEF5" />
+      <stop offset="1" stop-color="#4C5FD8" />
+    </linearGradient>
+    <linearGradient id="atomgit_core" x1="14.8" y1="14.8" x2="21.2" y2="21.2" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#84D4DE" />
+      <stop offset="1" stop-color="#3D7FC4" />
+    </linearGradient>
+  </defs>
+</svg>

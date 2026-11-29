@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "AtomGit CLI",
+    "description": "Run AtomGit from the chat: the `atomgit` tool calls the locally installed `ag-cli` for repositories, issues, pull requests, releases, tags, Actions runs, organizations, and raw API calls, and the `atomgit` skill carries the command map, JSON and paging conventions, and the merge rules. Read-only commands run directly; every state change needs an explicit `mutation: true` from the model. Sign-in, token printing, and CLI self-update are refused because they need the human's own terminal. Requires `ag-cli` and a one-time `ag-cli auth login`; output is bounded and commands time out, so narrow wide queries."
+  }
+}

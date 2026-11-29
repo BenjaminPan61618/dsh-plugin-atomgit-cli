@@ -1,0 +1,9 @@
+# Bundle layer for the AtomGit CLI plugin. The row id is what a profile patch
+# targets to change the settings below.
+- insert:
+    - id: atomgit-cli
+      name: dsh-plugin-atomgit-cli
+      config:
+        command: ag-cli
+        timeoutMs: 120000
+        allowMutations: true

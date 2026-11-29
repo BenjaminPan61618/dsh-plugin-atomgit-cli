@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "AtomGit CLI",
+    "description": "在对话中操作 AtomGit：`atomgit` 工具调用本机已安装的 `ag-cli`，覆盖仓库、Issue、Pull Request、Release、Tag、Actions 运行、组织以及通用 API 调用；`atomgit` 技能提供命令地图、JSON 与分页约定和合并规则。只读命令直接执行，每次写操作都需要模型显式声明 `mutation: true`。登录、打印令牌与 CLI 自更新会被拒绝，因为它们必须由人在终端完成。使用前需安装 `ag-cli` 并在终端完成一次 `ag-cli auth login`；输出有上限、命令有超时，宽泛查询请收窄。"
+  }
+}
