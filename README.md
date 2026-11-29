@@ -7,8 +7,12 @@ that gate writes (adapted from [AtomGit Skills](https://atomgit.com/hust-open-at
 
 ## Requirements
 
-- `ag-cli` available as `ag-cli` (or configured through `command`):
-  `brew install atomgit-cli`, `npm install -g @hust-open-atom-club/atomgit-cli`, or a release binary.
+- `ag-cli`, either on `PATH`, at the path in `command`, or brought along by the plugin itself.
+  The npm package declares `@hust-open-atom-club/atomgit-cli` as an optional dependency, so a registry
+  install (Plugins page, `plugin_manager`, or `npm`/market install) also downloads the CLI and its
+  platform binary (about 12 MB on macOS arm64). A **linked directory** install (`link:`) gets no
+  dependencies from pnpm, so that install mode still needs `brew install atomgit-cli` or
+  `npm install -g @hust-open-atom-club/atomgit-cli`.
   `ag-cli version` must report v0.7 or newer for `schema`, `doctor --json`, and the flag names the skill quotes
   (command classification and quoted flags are verified against 0.7.4 and 0.7.5).
 - One-time sign-in, in a terminal: `ag-cli auth login`, or `echo "$TOKEN" | ag-cli auth login --with-token`.
@@ -49,7 +53,7 @@ Set these on the `atomgit-cli` row of the bundle in the profile's `cordis.patch.
 
 | Key | Default | Meaning |
 |---|---|---|
-| `command` | `ag-cli` | Executable name or absolute path. Bare names are searched on `PATH`, then in Homebrew and user bin directories. |
+| `command` | `ag-cli` | Executable name or absolute path. Bare names are searched on `PATH`, then in Homebrew and user bin directories, then inside the plugin's own `node_modules` (the optional dependency). |
 | `timeoutMs` | `120000` | Default deadline per call; `timeout_ms` can raise it up to `maxTimeoutMs`. |
 | `maxTimeoutMs` | `600000` | Upper bound for a single call. |
 | `maxOutputBytes` | `262144` | Captured bytes per stream; beyond this the result is marked truncated. |
@@ -62,6 +66,17 @@ Set these on the `atomgit-cli` row of the bundle in the profile's `cordis.patch.
   config:
     allowMutations: false
 ```
+
+## How the CLI is found
+
+1. An explicit path in `command` is used as-is.
+2. A bare `command` name is searched on `PATH`, then in `extraPath`, then in the well-known install
+   directories (Homebrew, `/usr/local/bin`, `~/.local/bin`, `~/.npm-global/bin`, and so on).
+3. Only for the default name `ag-cli`, the native binary of the plugin's
+   `@hust-open-atom-club/atomgit-cli` dependency is used when the first two steps find nothing.
+   The delivered binary is resolved from the platform package (`…-darwin-arm64`, `…-linux-x64`, …).
+
+A different configured command never silently falls back to the bundled CLI.
 
 ## Limits
 

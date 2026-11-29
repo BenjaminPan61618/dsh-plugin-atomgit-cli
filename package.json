@@ -26,5 +26,8 @@
     "bundle": {
       "patch": "./cordis.patch.yml"
     }
+  },
+  "optionalDependencies": {
+    "@hust-open-atom-club/atomgit-cli": "^0.7.5"
   }
 }

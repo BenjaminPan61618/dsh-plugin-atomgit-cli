@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { buildChildEnv } from '../index.js'
-import { commandLine, resolveCommand, runCli } from '../lib/run.js'
+import { commandLine, resolveBundledBinary, resolveCommand, runCli } from '../lib/run.js'
 
 /**
  * Resolve the CLI for these tests, or undefined when it is not installed.
@@ -35,6 +35,42 @@ describe('resolveCommand', () => {
   it('finds a known executable on PATH', () => {
     const resolved = resolveCommand('sh', { env: { PATH: '/bin:/usr/bin' } })
     assert.match(resolved.path, /\/(bin|usr\/bin)\/sh$/)
+    assert.equal(resolved.source, 'path')
+  })
+
+  it('falls back to the bundled CLI dependency when PATH has none', () => {
+    const bundled = resolveCommand('ag-cli', { env: { PATH: '/nonexistent' }, fallbacks: [], bundled: '/bin/sh' })
+    assert.deepEqual({ path: bundled.path, source: bundled.source }, { path: '/bin/sh', source: 'bundled' })
+  })
+
+  it('never substitutes the bundled CLI for another configured command', () => {
+    assert.throws(
+      () => resolveCommand('my-ag', { env: { PATH: '/nonexistent' }, fallbacks: [], bundled: '/bin/sh' }),
+      error => error.name === 'CommandUnavailableError' && /not installed or not on PATH/.test(error.message),
+    )
+  })
+})
+
+describe('resolveBundledBinary', () => {
+  const resolveTo = expected => specifier => {
+    if (specifier !== expected) throw new Error(`unexpected specifier: ${specifier}`)
+    return '/fixture/ag-cli'
+  }
+
+  it('resolves the platform package of the bundled CLI', () => {
+    assert.equal(
+      resolveBundledBinary({ platform: 'darwin', arch: 'arm64', resolve: resolveTo('@hust-open-atom-club/atomgit-cli-darwin-arm64/bin/ag-cli') }),
+      '/fixture/ag-cli',
+    )
+    assert.equal(
+      resolveBundledBinary({ platform: 'win32', arch: 'x64', resolve: resolveTo('@hust-open-atom-club/atomgit-cli-win32-x64/bin/ag-cli.exe') }),
+      '/fixture/ag-cli',
+    )
+  })
+
+  it('reports no binary for an unsupported platform or a missing package', () => {
+    assert.equal(resolveBundledBinary({ platform: 'plan9', arch: 'mips', resolve: () => '/fixture/ag-cli' }), undefined)
+    assert.equal(resolveBundledBinary({ platform: 'linux', arch: 'arm64', resolve: () => { throw new Error('missing') } }), undefined)
   })
 })
 
