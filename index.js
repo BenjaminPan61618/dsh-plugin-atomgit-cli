@@ -228,11 +228,20 @@ export function buildChildEnv(parent = process.env) {
   const sensitive = /KEY|PASSWORD|PASSWD|SECRET|TOKEN|CREDENTIAL|AUTH/i
   /** @type {Record<string, string>} */
   const env = {}
+  /** @type {string | undefined} */
+  let path
   for (const [key, value] of Object.entries(parent)) {
     if (value === undefined) continue
+    // Windows spells the variable `Path`; one canonical `PATH` keeps the
+    // resolver's own lookup working on every platform.
+    if (key.toLowerCase() === 'path') {
+      path ??= value
+      continue
+    }
     if (key !== 'SSH_AUTH_SOCK' && sensitive.test(key)) continue
     env[key] = value
   }
+  if (path !== undefined) env.PATH = path
   env.NO_COLOR = '1'
   env.CLICOLOR = '0'
   env.GIT_TERMINAL_PROMPT = '0'

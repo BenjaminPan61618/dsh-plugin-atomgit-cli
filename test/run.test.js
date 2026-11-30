@@ -86,13 +86,15 @@ describe('resolveCommand', () => {
   })
 
   it('falls back to the bundled CLI dependency when PATH has none', () => {
-    const bundled = resolveCommand('ag-cli', { env: { PATH: '/nonexistent' }, fallbacks: [], bundled: '/bin/sh' })
-    assert.deepEqual({ path: bundled.path, source: bundled.source }, { path: '/bin/sh', source: 'bundled' })
+    const bundled = resolveCommand('ag-cli', {
+      env: { PATH: '/nonexistent' }, fallbacks: [], bundled: process.execPath,
+    })
+    assert.deepEqual({ path: bundled.path, source: bundled.source }, { path: process.execPath, source: 'bundled' })
   })
 
   it('never substitutes the bundled CLI for another configured command', () => {
     assert.throws(
-      () => resolveCommand('my-ag', { env: { PATH: '/nonexistent' }, fallbacks: [], bundled: '/bin/sh' }),
+      () => resolveCommand('my-ag', { env: { PATH: '/nonexistent' }, fallbacks: [], bundled: process.execPath }),
       error => error.name === 'CommandUnavailableError' && /not installed or not on PATH/.test(error.message),
     )
   })
