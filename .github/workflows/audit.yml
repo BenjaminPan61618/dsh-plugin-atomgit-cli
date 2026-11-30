@@ -47,8 +47,11 @@ jobs:
           echo "::error::the latest ag-cli could not be installed, so the audit did not run"
           exit 1
 
+      # `failure()` is required: Actions adds an implicit `success()` to any
+      # condition without a status-check function, which would skip this step
+      # exactly when the audit failed.
       - name: Open or update the drift issue
-        if: steps.audit.outcome == 'failure'
+        if: failure() && steps.audit.outcome == 'failure'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
