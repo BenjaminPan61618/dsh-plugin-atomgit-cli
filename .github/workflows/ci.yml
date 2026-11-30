@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['20', '22']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      # The live tests run real `ag-cli` commands that need no credentials
+      # (`version`, `schema`). A registry failure only downgrades them to skips,
+      # and the classification audit is skipped because it needs the CLI.
+      - name: Install the AtomGit CLI
+        id: agcli
+        run: |
+          if npm install --global @hust-open-atom-club/atomgit-cli@0.7.5; then
+            echo "installed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "installed=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::ag-cli install failed; the live tests and the command audit are skipped"
+          fi
+
+      - name: Check the bundle manifest
+        run: node scripts/check-bundle.mjs
+
+      # Fails when a newer ag-cli exposes a command path the classifier cannot
+      # read, which forces a review of the safety model instead of a silent gate.
+      - name: Audit the command classification
+        if: steps.agcli.outputs.installed == 'true'
+        run: node scripts/audit-commands.mjs --fail-on-gaps
+
+      - name: Run tests
+        run: npm test
+
+  # One stable check name for branch protection: the matrix jobs above are
+  # "test (20)" and "test (22)", which change whenever the matrix changes.
+  # A skipped job does not satisfy a required check, so this gate must run even
+  # when the matrix fails (`if: always()`) and fail on any non-success result;
+  # otherwise a failing matrix would skip `ci` and still allow the merge.
+  ci:
+    name: ci
+    needs: test
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every matrix job to pass
+        run: |
+          echo "test matrix result: ${{ needs.test.result }}"
+          test "${{ needs.test.result }}" = "success"

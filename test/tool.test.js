@@ -100,6 +100,18 @@ describe('renderResult', () => {
     assert.match(block.text, /produced no output/)
   })
 
+  it('keeps the stderr tail when large stdout is elided', () => {
+    const [block] = renderResult(config, 'pr diff', {
+      exitCode: 1,
+      stdout: 'x'.repeat(5000),
+      stderr: 'API request failed. status 404',
+      truncated: false,
+    })
+    assert.match(block.text, /characters elided/)
+    assert.match(block.text, /status 404/)
+    assert.match(block.text, /\[exit code: 1\]/)
+  })
+
   it('reports capture truncation', () => {
     const [block] = renderResult(config, 'run view', { exitCode: 0, stdout: 'log', stderr: '', truncated: true })
     assert.match(block.text, /truncated at maxOutputBytes/)

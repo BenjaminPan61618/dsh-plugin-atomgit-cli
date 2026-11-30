@@ -402,6 +402,11 @@ async function resolveWorkingDirectory(ctx, exec, requested) {
       base = undefined
     }
   }
+  // No session context (a programmatic caller): use the Harness default
+  // directory, never the directory the application happens to run in.
+  if (base === undefined && typeof workingDirectory?.defaultDirectory === 'string') {
+    base = workingDirectory.defaultDirectory
+  }
   base ??= process.cwd()
   if (requested === undefined) return base
   const target = isAbsolute(requested) ? requested : resolve(base, requested)

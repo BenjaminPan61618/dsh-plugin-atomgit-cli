@@ -1,5 +1,10 @@
 # AtomGit CLI
 
+[![CI](https://github.com/hust-open-atom-club/dsh-plugin-atomgit-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/hust-open-atom-club/dsh-plugin-atomgit-cli/actions/workflows/ci.yml)
+
+Development happens on [GitHub](https://github.com/hust-open-atom-club/dsh-plugin-atomgit-cli);
+[AtomGit](https://atomgit.com/hust-open-atom-club/dsh-plugin-atomgit-cli) mirrors `main`.
+
 Run [AtomGit](https://atomgit.com) from DeepSeek Harness. The bundle adds one model-facing
 tool, `atomgit`, that calls the locally installed [`ag-cli`](https://atomgit.com/hust-open-atom-club/atomgit-cli)
 command line, plus an `atomgit` skill with the command map, output conventions, and the rules
@@ -47,6 +52,9 @@ The CLI itself runs on the host, outside the session's file sandbox, and the acc
 `~/.config/ag-cli/token.json` — the same trust boundary as the `bash` tool. Use `allowMutations: false`
 if the profile should not reach AtomGit writes at all.
 
+`mutation: true` is an authorization claim recorded in the session, not a sandbox: once a session may
+write, the CLI acts with the token's own scopes. Give the token only the scopes this work needs.
+
 ## Configuration
 
 Set these on the `atomgit-cli` row of the bundle in the profile's `cordis.patch.yml`:
@@ -89,12 +97,21 @@ A different configured command never silently falls back to the bundled CLI.
 ## Development
 
 ```bash
-node --test test/      # classification, argument validation, and live CLI smoke tests
+npm test                          # classification, argument validation, process limits, live CLI calls
+node scripts/check-bundle.mjs     # manifest, patch, locales, icon
+node scripts/audit-commands.mjs   # classify every command of the installed ag-cli
 ```
 
 `lib/classify.js` decides read versus write and holds the refusal list; `lib/run.js` locates and runs the
 executable; `index.js` registers the tool and the skill.
 
+## Contributing
+
+`main` is protected: every change lands through a pull request with review and green CI. See
+[CONTRIBUTING.md](CONTRIBUTING.md) for the branch, test, and safety-model workflow.
+
 ## License
 
 Mulan Permissive Software License, version 2 — see [LICENSE](LICENSE).
+
+[![](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)
