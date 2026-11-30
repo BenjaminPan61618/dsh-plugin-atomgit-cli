@@ -63,6 +63,33 @@ describe('resolveCommand', () => {
     }
   })
 
+  it('never substitutes the AtomGit binary for another command', () => {
+    const prefix = mkdtempSync(join(tmpdir(), 'ag-cli-other-'))
+    try {
+      writeFileSync(join(prefix, 'ag-cli.cmd'), '@echo off\r\n')
+      const binDirectory = join(prefix, 'node_modules', '@hust-open-atom-club', 'atomgit-cli-win32-x64', 'bin')
+      mkdirSync(binDirectory, { recursive: true })
+      const executablePath = join(binDirectory, 'ag-cli.exe')
+      writeFileSync(executablePath, '')
+      chmodSync(executablePath, 0o755)
+
+      assert.throws(
+        () => resolveCommand('my-missing-custom-ag', {
+          env: { PATH: prefix }, fallbacks: [], platform: 'win32', arch: 'x64', bundled: process.execPath,
+        }),
+        error => error.name === 'CommandUnavailableError',
+      )
+      assert.throws(
+        () => resolveCommand(join(prefix, 'other.cmd'), {
+          env: { PATH: prefix }, fallbacks: [], platform: 'win32', arch: 'x64', bundled: process.execPath,
+        }),
+        error => error.name === 'CommandUnavailableError',
+      )
+    } finally {
+      rmSync(prefix, { recursive: true, force: true })
+    }
+  })
+
   it('follows the shim through a nested platform package', () => {
     const prefix = mkdtempSync(join(tmpdir(), 'ag-cli-nested-'))
     try {
