@@ -85,3 +85,18 @@ The package is published to the public npm registry under the club's scope, as
 A published version cannot be overwritten; fix a mistake with a new patch version. The
 `@hust-open-atom-club/atomgit-cli` dependency range is a behavior change for every user and
 belongs in its own pull request.
+
+### Automated release (trusted publishing)
+
+`.github/workflows/publish.yml` publishes every `v*` tag with provenance, using npm's OIDC trusted
+publishing instead of a token or a one-time password. Configure it once on npm: the package's
+**Settings → Trusted publishing → GitHub Actions**, repository
+`hust-open-atom-club/dsh-plugin-atomgit-cli`, workflow `publish.yml`, no environment.
+
+```bash
+git tag -a v<version> -m "dsh-plugin-atomgit-cli <version>" && git push origin v<version>
+```
+
+The workflow requires the tag to match `v<package.json version>`, reruns the bundle check and the
+tests, and publishes. Until trusted publishing is configured the job fails at the publish step;
+staged publishing above remains the manual path, and it is still the way to ship a one-off.

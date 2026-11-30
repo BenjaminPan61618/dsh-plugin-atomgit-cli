@@ -1,0 +1,39 @@
+name: publish
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+  id-token: write # npm trusted publishing over OIDC; there is no NPM_TOKEN
+
+jobs:
+  publish:
+    name: publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # No registry-url here on purpose: it would write an .npmrc auth-token
+      # placeholder, and trusted publishing must run without a token.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verify the tag matches the manifest
+        run: |
+          expected="v$(node -p 'require("./package.json").version')"
+          if [ "$expected" != "$GITHUB_REF_NAME" ]; then
+            echo "tag $GITHUB_REF_NAME does not match $expected"
+            exit 1
+          fi
+
+      - name: Check the bundle manifest
+        run: node scripts/check-bundle.mjs
+
+      - name: Run tests
+        run: npm test
+
+      - name: Publish with provenance
+        run: npm publish --provenance --access public
