@@ -21,6 +21,13 @@ jobs:
         with:
           node-version: 22
 
+      # Trusted publishing over OIDC needs npm >= 11.5. The Node 22 runtime ships
+      # npm 10, which reports ENEEDAUTH instead of exchanging the OIDC token.
+      - name: Use an npm that supports trusted publishing
+        run: |
+          npm install --global npm@11
+          npm --version
+
       - name: Verify the tag matches the manifest
         run: |
           expected="v$(node -p 'require("./package.json").version')"
