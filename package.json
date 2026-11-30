@@ -1,6 +1,6 @@
 {
   "name": "@hust-open-atom-club/dsh-plugin-atomgit-cli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "AtomGit CLI plugin for DeepSeek Harness: the atomgit tool over ag-cli, an AtomGit skill, and a write gate",
   "license": "MulanPSL-2.0",
   "author": "HUST OpenAtom Club",
