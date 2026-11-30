@@ -1,12 +1,32 @@
 {
-  "name": "dsh-plugin-atomgit-cli",
+  "name": "@hust-open-atom-club/dsh-plugin-atomgit-cli",
   "version": "0.1.0",
-  "private": true,
-  "description": "Run the AtomGit CLI (ag-cli) from DeepSeek Harness: one atomgit tool, an atomgit skill, and a read-only default for state changes",
+  "description": "AtomGit CLI plugin for DeepSeek Harness: the atomgit tool over ag-cli, an AtomGit skill, and a write gate",
   "license": "MulanPSL-2.0",
+  "author": "HUST OpenAtom Club",
+  "homepage": "https://github.com/hust-open-atom-club/dsh-plugin-atomgit-cli#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hust-open-atom-club/dsh-plugin-atomgit-cli.git"
+  },
+  "bugs": {
+    "url": "https://github.com/hust-open-atom-club/dsh-plugin-atomgit-cli/issues"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "atomgit",
+    "ag-cli",
+    "agent-plugin",
+    "cli"
+  ],
   "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
   "exports": {
     ".": "./index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
@@ -26,6 +46,9 @@
     "bundle": {
       "patch": "./cordis.patch.yml"
     }
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "optionalDependencies": {
     "@hust-open-atom-club/atomgit-cli": "^0.7.5"

@@ -2,7 +2,7 @@
 # targets to change the settings below.
 - insert:
     - id: atomgit-cli
-      name: dsh-plugin-atomgit-cli
+      name: '@hust-open-atom-club/dsh-plugin-atomgit-cli'
       config:
         command: ag-cli
         timeoutMs: 120000

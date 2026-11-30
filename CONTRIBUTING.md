@@ -8,10 +8,15 @@ change, turn the rule off deliberately, push, and turn it back on.
 
 - **GitHub** — `hust-open-atom-club/dsh-plugin-atomgit-cli`: review, pull requests, and CI live here.
 - **AtomGit** — <https://atomgit.com/hust-open-atom-club/dsh-plugin-atomgit-cli>: mirrors `main`.
-  After a merge, push the merge commit with `git push atomgit main` (add the remote with
-  `git remote add atomgit https://atomgit.com/hust-open-atom-club/dsh-plugin-atomgit-cli.git`).
-  Git authenticates through `ag-cli`: either run `ag-cli auth setup-git` once, or pass
-  `-c credential.helper='!ag-cli auth git-credential'` on the push. Develop on GitHub only.
+  After a merge, push the merge commit and tags:
+
+  ```bash
+  git remote add atomgit git@atomgit.com:hust-open-atom-club/dsh-plugin-atomgit-cli.git
+  git push atomgit main --tags
+  ```
+
+  SSH is the reliable transport here; if you prefer HTTPS, configure the credential helper once with
+  `ag-cli auth setup-git` and expect to re-authenticate when the token expires. Develop on GitHub only.
 
 ## Workflow
 
@@ -62,7 +67,21 @@ Every classification change needs a case in `test/classify.test.js`, and
 
 ## Releasing
 
-The package is not yet published. When it is: bump `version` in `package.json`, note the
-change in the pull request, and tag the merge commit. The bundle depends on
-`@hust-open-atom-club/atomgit-cli` through `optionalDependencies`; a range bump there is a
-behavior change for every user and belongs in its own pull request.
+The package is published to the public npm registry under the club's scope, as
+`@hust-open-atom-club/dsh-plugin-atomgit-cli`.
+
+1. Bump `version` in `package.json` in its own pull request and merge it after CI.
+2. From `main`, publish: `npm publish`. `publishConfig.access` makes the scoped package public.
+   Publishing requires npm two-factor authentication, so run it in a terminal that has an
+   authenticated `npm` session; `scripts/check-bundle.mjs` and `npm test` must pass first.
+3. Verify the registry copy, then tag and mirror it:
+
+   ```bash
+   npm view @hust-open-atom-club/dsh-plugin-atomgit-cli@<version>
+   git tag v<version> && git push origin v<version>
+   git push atomgit main --tags
+   ```
+
+A published version cannot be overwritten; fix a mistake with a new patch version. The
+`@hust-open-atom-club/atomgit-cli` dependency range is a behavior change for every user and
+belongs in its own pull request.
