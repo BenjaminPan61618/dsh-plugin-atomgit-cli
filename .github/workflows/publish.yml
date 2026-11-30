@@ -42,8 +42,18 @@ jobs:
       - name: Run tests
         run: npm test
 
+      # Resumable: if the tarball is already on the registry, a rerun (for
+      # example after the release step failed) must reach the release step
+      # instead of failing on "version already exists".
       - name: Publish with provenance
-        run: npm publish --provenance --access public
+        run: |
+          name=$(node -p 'require("./package.json").name')
+          version=$(node -p 'require("./package.json").version')
+          if npm view "$name@$version" version >/dev/null 2>&1; then
+            echo "::notice::$name@$version is already published; skipping publish so the release can resume"
+          else
+            npm publish --provenance --access public
+          fi
 
       # Only after the registry accepted the tarball, so a release never points
       # at a version that failed to publish. Re-running is safe: an existing
