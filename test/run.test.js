@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
+import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
+import { tmpdir } from 'node:os'
+import { basename, dirname, join, resolve } from 'node:path'
 import { buildChildEnv } from '../index.js'
 import { commandLine, resolveBundledBinary, resolveCommand, runCli } from '../lib/run.js'
 
@@ -9,7 +12,7 @@ import { commandLine, resolveBundledBinary, resolveCommand, runCli } from '../li
  */
 function findCli() {
   try {
-    return resolveCommand('ag-cli', { env: buildChildEnv(), extraDirectories: [] }).path
+    return resolveCommand(process.env.AG_CLI_PATH ?? 'ag-cli', { env: buildChildEnv(), extraDirectories: [] }).path
   } catch {
     return undefined
   }
@@ -33,9 +36,31 @@ describe('resolveCommand', () => {
   })
 
   it('finds a known executable on PATH', () => {
-    const resolved = resolveCommand('sh', { env: { PATH: '/bin:/usr/bin' } })
-    assert.match(resolved.path, /\/(bin|usr\/bin)\/sh$/)
+    const directory = dirname(process.execPath)
+    const name = basename(process.execPath).replace(/\.exe$/i, '')
+    const resolved = resolveCommand(name, { env: { PATH: directory } })
     assert.equal(resolved.source, 'path')
+    assert.equal(resolve(resolved.path), resolve(process.execPath))
+  })
+
+  it('follows a Windows npm shim to the platform binary', () => {
+    const prefix = mkdtempSync(join(tmpdir(), 'ag-cli-shim-'))
+    try {
+      writeFileSync(join(prefix, 'ag-cli.cmd'), '@echo off\r\n')
+      const binDirectory = join(prefix, 'node_modules', '@hust-open-atom-club', 'atomgit-cli-win32-x64', 'bin')
+      mkdirSync(binDirectory, { recursive: true })
+      const executablePath = join(binDirectory, 'ag-cli.exe')
+      writeFileSync(executablePath, '')
+      chmodSync(executablePath, 0o755)
+
+      const resolved = resolveCommand('ag-cli', {
+        env: { PATH: prefix }, fallbacks: [], platform: 'win32', arch: 'x64', bundled: undefined,
+      })
+      assert.equal(resolve(resolved.path), resolve(executablePath))
+      assert.equal(resolved.source, 'path')
+    } finally {
+      rmSync(prefix, { recursive: true, force: true })
+    }
   })
 
   it('falls back to the bundled CLI dependency when PATH has none', () => {
@@ -107,7 +132,12 @@ describe('runCli', { skip: executable === undefined ? 'ag-cli is not installed' 
   })
 
   it('feeds standard input to the process', async () => {
-    const result = await runCli({ ...base, executable: '/bin/cat', args: [], stdin: 'hello\nworld' })
+    const result = await runCli({
+      ...base,
+      executable: process.execPath,
+      args: ['-e', 'process.stdin.pipe(process.stdout)'],
+      stdin: 'hello\nworld',
+    })
     assert.equal(result.exitCode, 0)
     assert.equal(result.stdout, 'hello\nworld')
   })
@@ -127,14 +157,25 @@ describe('runCli', { skip: executable === undefined ? 'ag-cli is not installed' 
 
   it('kills a command that outlives its deadline', async () => {
     await assert.rejects(
-      runCli({ ...base, executable: '/bin/sleep', args: ['30'], timeoutMs: 500 }),
+      runCli({
+        ...base,
+        executable: process.execPath,
+        args: ['-e', 'setTimeout(() => {}, 30000)'],
+        timeoutMs: 500,
+      }),
       /timed out after 500ms/,
     )
   })
 
   it('honours cancellation', async () => {
     const controller = new AbortController()
-    const running = runCli({ ...base, executable: '/bin/sleep', args: ['30'], timeoutMs: 30_000, signal: controller.signal })
+    const running = runCli({
+      ...base,
+      executable: process.execPath,
+      args: ['-e', 'setTimeout(() => {}, 30000)'],
+      timeoutMs: 30_000,
+      signal: controller.signal,
+    })
     controller.abort(new Error('user cancelled'))
     await assert.rejects(running, /user cancelled/)
   })

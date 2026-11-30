@@ -30,8 +30,8 @@ change, turn the rule off deliberately, push, and turn it back on.
    node scripts/audit-commands.mjs       # classify every command of the installed ag-cli
    ```
 
-4. Open a pull request. CI runs the same checks on Node 20 and 22, installs `ag-cli`
-   and runs the audit. Branch protection requires the `ci` check and resolved
+4. Open a pull request. CI runs the same checks on Node 20, 22, and 24 on Linux, and on
+   Windows with Node 22 against the win32 build of `ag-cli`, then runs the audit. Branch protection requires the `ci` check and resolved
    conversations. A single maintainer cannot approve their own pull request, so while the
    project has one maintainer the author posts a self-review (see pull request #1); raise
    the required approvals to 1 once a second maintainer can review.
