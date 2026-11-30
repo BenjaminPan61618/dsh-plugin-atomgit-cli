@@ -71,32 +71,35 @@ The package is published to the public npm registry under the club's scope, as
 `@hust-open-atom-club/dsh-plugin-atomgit-cli`.
 
 1. Bump `version` in `package.json` in its own pull request and merge it after CI.
-2. From `main`, publish: `npm publish`. `publishConfig.access` makes the scoped package public.
-   Publishing requires npm two-factor authentication, so run it in a terminal that has an
-   authenticated `npm` session; `scripts/check-bundle.mjs` and `npm test` must pass first.
-3. Verify the registry copy, then tag and mirror it:
+2. Tag the merge commit and push the tag. `.github/workflows/publish.yml` verifies the tag against
+   the manifest, runs the checks, publishes with provenance, then creates the GitHub Release from
+   the generated notes:
 
    ```bash
-   npm view @hust-open-atom-club/dsh-plugin-atomgit-cli@<version>
-   git tag v<version> && git push origin v<version>
+   git tag -a v<version> -m "dsh-plugin-atomgit-cli <version>" && git push origin v<version>
+   ```
+3. Sync the mirror and verify the registry copy:
+
+   ```bash
    git push atomgit main --tags
+   npm view @hust-open-atom-club/dsh-plugin-atomgit-cli@<version>
    ```
 
 A published version cannot be overwritten; fix a mistake with a new patch version. The
 `@hust-open-atom-club/atomgit-cli` dependency range is a behavior change for every user and
 belongs in its own pull request.
 
-### Automated release (trusted publishing)
+### Trusted publishing setup (one-time)
 
-`.github/workflows/publish.yml` publishes every `v*` tag with provenance, using npm's OIDC trusted
-publishing instead of a token or a one-time password. Configure it once on npm: the package's
-**Settings → Trusted publishing → GitHub Actions**, repository
-`hust-open-atom-club/dsh-plugin-atomgit-cli`, workflow `publish.yml`, no environment.
+The workflow publishes through npm's OIDC trusted publishing, so no token or one-time password is
+involved. Configure it once on npm: the package's **Settings → Trusted publishing → GitHub
+Actions**, repository `hust-open-atom-club/dsh-plugin-atomgit-cli`, workflow `publish.yml`, no
+environment, with `npm publish` and `npm stage publish` allowed. The job also installs npm 11,
+because the runner's Node runtime ships npm 10, which cannot exchange the OIDC token.
 
-```bash
-git tag -a v<version> -m "dsh-plugin-atomgit-cli <version>" && git push origin v<version>
-```
+### Manual fallback
 
-The workflow requires the tag to match `v<package.json version>`, reruns the bundle check and the
-tests, and publishes. Until trusted publishing is configured the job fails at the publish step;
-staged publishing above remains the manual path, and it is still the way to ship a one-off.
+If the workflow is unavailable, publish from a terminal that has an authenticated `npm` session
+(`npm publish`, which asks for the one-time password), or stage it with `npm stage publish` and
+approve the staged version. `scripts/check-bundle.mjs` and `npm test` must pass first, and the
+GitHub Release still has to be created for the tag.
