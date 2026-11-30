@@ -24,15 +24,34 @@ jobs:
       # 0.7.5, this audit asks the newest release whether the classifier still
       # parses every public command.
       - name: Install the latest AtomGit CLI
+        id: agcli
         run: |
-          npm install --global @hust-open-atom-club/atomgit-cli@latest
-          ag-cli version
+          if npm install --global @hust-open-atom-club/atomgit-cli@latest; then
+            echo "installed=true" >> "$GITHUB_OUTPUT"
+            ag-cli version
+          else
+            echo "installed=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::could not install the latest ag-cli; no drift verdict is available"
+          fi
 
       - name: Audit the classification against the latest CLI
+        id: audit
+        if: steps.agcli.outputs.installed == 'true'
         run: node scripts/audit-commands.mjs --fail-on-gaps
 
+      # A registry hiccup must fail the job without opening a drift issue: the
+      # issue means "the classifier needs a review", which is not what happened.
+      - name: Fail when the CLI could not be installed
+        if: steps.agcli.outputs.installed != 'true'
+        run: |
+          echo "::error::the latest ag-cli could not be installed, so the audit did not run"
+          exit 1
+
+      # `failure()` is required: Actions adds an implicit `success()` to any
+      # condition without a status-check function, which would skip this step
+      # exactly when the audit failed.
       - name: Open or update the drift issue
-        if: failure()
+        if: failure() && steps.audit.outcome == 'failure'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
