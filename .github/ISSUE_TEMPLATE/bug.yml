@@ -1,0 +1,42 @@
+name: Bug report
+description: Something in the plugin does not work
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. The two facts that decide most issues are the plugin version and
+        the `ag-cli` version (`ag-cli version`).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you expected, what happened instead, and the exact error line.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: The `atomgit` call (its `args` array) or the DSH steps, in order.
+      placeholder: |
+        atomgit {"args": ["pr", "view", "owner/repo", "42", "--json"]}
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Plugin version, `ag-cli version`, DSH version, and operating system.
+      placeholder: plugin 0.1.1, ag-cli 0.7.5, DSH 0.2.2, macOS 15
+    validations:
+      required: true
+  - type: checkboxes
+    id: secrets
+    attributes:
+      label: Before submitting
+      options:
+        - label: This report contains no access token, password, or other secret.
+          required: true
+        - label: I searched the existing issues for the same problem.
+          required: true
