@@ -1,22 +1,11 @@
 <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <path d="M18 5.8V30.2" stroke="url(#atomgit_chain)" stroke-width="2.1" stroke-linecap="round" />
-  <g transform="rotate(-27 18 18)">
-    <ellipse cx="18" cy="18" rx="11.2" ry="4.2" stroke="#4FB0C8" stroke-width="1.6" />
-  </g>
-  <circle cx="18" cy="18" r="3.9" fill="url(#atomgit_core)" />
-  <g transform="rotate(-27 18 18)">
-    <path d="M6.8 18A11.2 4.2 0 0 0 29.2 18" stroke="#4FB0C8" stroke-width="1.6" stroke-linecap="round" />
-  </g>
-  <circle cx="18" cy="5.8" r="2.7" fill="#8FBDF3" />
-  <circle cx="18" cy="30.2" r="2.7" fill="#4E61DB" />
+  <rect x="4" y="7" width="28" height="22" rx="5" fill="url(#atomgit_terminal)" />
+  <path d="M9.5 14.5L15 18.5L9.5 22.5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M23 12.4C23.6 16 25.4 17.8 29 18.4C25.4 19 23.6 20.8 23 24.4C22.4 20.8 20.6 19 17 18.4C20.6 17.8 22.4 16 23 12.4Z" fill="#FFFFFF" />
   <defs>
-    <linearGradient id="atomgit_chain" x1="18" y1="5.8" x2="18" y2="30.2" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#93BEF5" />
-      <stop offset="1" stop-color="#4C5FD8" />
-    </linearGradient>
-    <linearGradient id="atomgit_core" x1="14.8" y1="14.8" x2="21.2" y2="21.2" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#84D4DE" />
-      <stop offset="1" stop-color="#3D7FC4" />
+    <linearGradient id="atomgit_terminal" x1="4" y1="7" x2="32" y2="29" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E8566A" />
+      <stop offset="1" stop-color="#D82038" />
     </linearGradient>
   </defs>
 </svg>
