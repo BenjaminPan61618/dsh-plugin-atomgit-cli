@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
@@ -56,8 +56,30 @@ describe('resolveCommand', () => {
       const resolved = resolveCommand('ag-cli', {
         env: { PATH: prefix }, fallbacks: [], platform: 'win32', arch: 'x64', bundled: undefined,
       })
-      assert.equal(resolve(resolved.path), resolve(executablePath))
+      assert.equal(realpathSync(resolved.path), realpathSync(executablePath))
       assert.equal(resolved.source, 'path')
+    } finally {
+      rmSync(prefix, { recursive: true, force: true })
+    }
+  })
+
+  it('follows the shim through a nested platform package', () => {
+    const prefix = mkdtempSync(join(tmpdir(), 'ag-cli-nested-'))
+    try {
+      writeFileSync(join(prefix, 'ag-cli.cmd'), '@echo off\r\n')
+      const cliPackage = join(prefix, 'node_modules', '@hust-open-atom-club', 'atomgit-cli')
+      mkdirSync(cliPackage, { recursive: true })
+      writeFileSync(join(cliPackage, 'package.json'), JSON.stringify({ name: '@hust-open-atom-club/atomgit-cli', version: '0.0.0' }))
+      const binDirectory = join(cliPackage, 'node_modules', '@hust-open-atom-club', 'atomgit-cli-win32-x64', 'bin')
+      mkdirSync(binDirectory, { recursive: true })
+      const executablePath = join(binDirectory, 'ag-cli.exe')
+      writeFileSync(executablePath, '')
+      chmodSync(executablePath, 0o755)
+
+      const resolved = resolveCommand('ag-cli', {
+        env: { PATH: prefix }, fallbacks: [], platform: 'win32', arch: 'x64', bundled: undefined,
+      })
+      assert.equal(realpathSync(resolved.path), realpathSync(executablePath))
     } finally {
       rmSync(prefix, { recursive: true, force: true })
     }
