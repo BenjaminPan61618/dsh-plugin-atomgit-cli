@@ -18,6 +18,10 @@ The bundle is published to npm as [`@hust-open-atom-club/dsh-plugin-atomgit-cli`
 - **Agent tool**: `plugin_manager` with `action: install_bundle` and the same name.
 - **From a checkout**: install the directory instead. A `link:` install receives no `optionalDependencies`, so install `ag-cli` separately in that mode (`brew install atomgit-cli` or `npm install -g @hust-open-atom-club/atomgit-cli`).
 
+Registry mirrors can lag behind npm for a newly published version, and an install then resolves an
+older one. If that happens, point the install at the official registry — with `plugin_manager`,
+pass `registry: https://registry.npmjs.org/` alongside the package name.
+
 ## Requirements
 
 - `ag-cli`, either on `PATH`, at the path in `command`, or brought along by the plugin itself.
