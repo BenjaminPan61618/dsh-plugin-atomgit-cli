@@ -65,6 +65,16 @@ project — that mirrors a registry install.
 Every classification change needs a case in `test/classify.test.js`, and
 `node scripts/audit-commands.mjs --fail-on-gaps` must report no command-path gaps.
 
+CI pins `ag-cli` 0.7.5, so a new upstream release is invisible there. The weekly **ag-cli drift**
+workflow installs `@latest` and runs the same audit; when it fails it opens — or comments on — an
+issue titled "ag-cli drifted from the classifier". Update `lib/classify.js`, or the dependency
+range, in a pull request and close the issue.
+
+## Security
+
+Report a vulnerability privately through the link in [SECURITY.md](SECURITY.md); it also states
+what counts as in scope for this plugin.
+
 ## Releasing
 
 The package is published to the public npm registry under the club's scope, as
@@ -84,6 +94,9 @@ The package is published to the public npm registry under the club's scope, as
    git push atomgit main --tags
    npm view @hust-open-atom-club/dsh-plugin-atomgit-cli@<version>
    ```
+
+`v*` tags are protected by a repository ruleset: deleting or moving one is blocked. If a tag has to
+be corrected, change the ruleset deliberately, re-tag, and restore it — do not bypass this silently.
 
 A published version cannot be overwritten; fix a mistake with a new patch version. The
 `@hust-open-atom-club/atomgit-cli` dependency range is a behavior change for every user and
