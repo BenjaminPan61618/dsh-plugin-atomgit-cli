@@ -9,6 +9,7 @@
 
 import { execFileSync } from 'node:child_process'
 import { classifyCommand, readCommandPath } from '../lib/classify.js'
+import { resolveCommand } from '../lib/run.js'
 
 const args = new Set(process.argv.slice(2))
 const failOnGaps = args.has('--fail-on-gaps')
@@ -17,7 +18,10 @@ const showReads = args.has('--show-reads')
 /** @type {string} */
 let raw
 try {
-  raw = execFileSync('ag-cli', ['schema'], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 })
+  // Same resolution as the plugin, so a Windows npm shim is followed to the
+  // real executable instead of being handed to a shell.
+  const { path: cli } = resolveCommand(process.env.AG_CLI_PATH ?? 'ag-cli', { env: process.env })
+  raw = execFileSync(cli, ['schema'], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 })
 } catch (error) {
   console.error(`cannot read the command tree: run this where ag-cli is installed (${error.message})`)
   process.exit(2)

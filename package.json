@@ -40,7 +40,7 @@
     "README.md"
   ],
   "scripts": {
-    "test": "node --test test/*.test.js"
+    "test": "node scripts/run-tests.mjs"
   },
   "dsh": {
     "bundle": {

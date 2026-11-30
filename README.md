@@ -98,6 +98,10 @@ Set these on the `atomgit-cli` row of the bundle in the profile's `cordis.patch.
 
 A different configured command never silently falls back to the bundled CLI.
 
+On Windows, a global npm install puts an `ag-cli.cmd` shim on `PATH`; the resolver follows that
+shim to the package's real `atomgit-cli-win32-<arch>\bin\ag-cli.exe`, so arguments never pass
+through `cmd.exe`. A registry install of this plugin provides the executable directly.
+
 ## Limits
 
 - No terminal: interactive prompts and password entry cannot be answered. The tool reports the command a

@@ -129,6 +129,12 @@ describe('buildChildEnv', () => {
     assert.equal(env.GITHUB_TOKEN, undefined)
     assert.equal(env.ATOM_SECRET_KEY, undefined)
     assert.equal(env.NO_COLOR, '1')
+  })
+
+  it('canonicalizes the Windows Path spelling', () => {
+    const env = buildChildEnv({ Path: 'C:\\Users\\me\\bin', HOME: 'C:\\Users\\me' })
+    assert.equal(env.PATH, 'C:\\Users\\me\\bin')
+    assert.equal(Object.keys(env).some(key => key.toLowerCase() === 'path' && key !== 'PATH'), false)
     assert.equal(env.GIT_TERMINAL_PROMPT, '0')
   })
 })

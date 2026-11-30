@@ -52,18 +52,54 @@ jobs:
       - name: Run tests
         run: npm test
 
-  # One stable check name for branch protection: the matrix jobs above are
-  # "test (20)" and "test (22)", which change whenever the matrix changes.
-  # A skipped job does not satisfy a required check, so this gate must run even
-  # when the matrix fails (`if: always()`) and fail on any non-success result;
-  # otherwise a failing matrix would skip `ci` and still allow the merge.
+  windows:
+    name: windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # ag-cli ships a win32-x64 platform package. The live tests then run the
+      # real ag-cli.exe, reached through the npm shim on PATH.
+      - name: Install the AtomGit CLI
+        id: agcli
+        shell: bash
+        run: |
+          if npm install --global @hust-open-atom-club/atomgit-cli@0.7.5; then
+            echo "installed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "installed=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::ag-cli install failed; the live tests and the command audit are skipped"
+          fi
+
+      - name: Check the bundle manifest
+        run: node scripts/check-bundle.mjs
+
+      - name: Audit the command classification
+        if: steps.agcli.outputs.installed == 'true'
+        run: node scripts/audit-commands.mjs --fail-on-gaps
+
+      - name: Run tests
+        run: npm test
+
+  # One stable check name for branch protection: the matrix jobs are
+  # "test (20)", "test (22)", and "test (24)", which change whenever the matrix
+  # changes. A skipped job does not satisfy a required check, so this gate must
+  # run even when a dependency fails (`if: always()`) and fail on any
+  # non-success result; otherwise a failing job would skip `ci` and still allow
+  # the merge.
   ci:
     name: ci
-    needs: test
+    needs: [test, windows]
     if: always()
     runs-on: ubuntu-latest
     steps:
-      - name: Require every matrix job to pass
+      - name: Require every job to pass
         run: |
           echo "test matrix result: ${{ needs.test.result }}"
+          echo "windows result: ${{ needs.windows.result }}"
           test "${{ needs.test.result }}" = "success"
+          test "${{ needs.windows.result }}" = "success"
