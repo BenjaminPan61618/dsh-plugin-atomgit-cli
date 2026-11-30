@@ -102,6 +102,16 @@ A different configured command never silently falls back to the bundled CLI.
 - Output is bounded twice (capture and render); a wider `maxOutputBytes` costs context, so narrow the command first.
 - The skill is registered only when the profile mounts the skills service; the tool works regardless.
 
+## Troubleshooting
+
+- **`ag-cli` answers 401.** The stored token expired or was revoked. In a terminal run
+  `ag-cli auth refresh` (OAuth login) or `ag-cli auth login --force`, then retry. `ag-cli auth status
+  --verify` confirms the identity on the server without printing the token.
+- **`ag-cli` is not found.** The tool error lists the directories it searched. Install the CLI with
+  Homebrew or npm, or install this plugin from the registry so its dependency brings the CLI.
+- **Output was truncated.** Narrow the command (`-L`, `--state`, `--json`, one commit) instead of
+  raising `maxOutputBytes`.
+
 ## Development
 
 ```bash

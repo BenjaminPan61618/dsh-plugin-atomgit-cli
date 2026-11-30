@@ -91,3 +91,6 @@ Three upstream playbooks are narrow maintenance jobs; read them at
 - Timeouts kill the process. Raise `timeout_ms` for long commands (`repo clone`, `--watch`) or narrow the command.
 - Truncated output means `maxOutputBytes` was hit. Narrow the command instead of raising the limit.
 - A password or account prompt cannot be answered here. Report the needed terminal command instead.
+- A 401, or `No credentials are configured.`, means the stored token expired or was revoked. Ask the
+  human to run `ag-cli auth refresh` (OAuth login) or `ag-cli auth login --force` in a terminal, then
+  retry once. Do not loop on retries, and do not pass a token through this tool.
