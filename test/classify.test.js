@@ -114,6 +114,30 @@ describe('classifyCommand', () => {
     assert.equal(classifyCommand(['--token', 'abc', 'pr', 'list']).kind, 'denied')
   })
 
+  it('sees the command behind interleaved global flags', () => {
+    // ag-cli is cobra-based: persistent flags are accepted between command words,
+    // so `ag-cli pr --raw-output merge` runs `pr merge`.
+    assert.deepEqual(readCommandPath(['pr', '--raw-output', 'merge', 'owner/repo', '1']), ['pr', 'merge'])
+    assert.equal(classifyCommand(['pr', '--raw-output', 'merge', 'owner/repo', '1']).kind, 'write')
+    assert.equal(classifyCommand(['repo', '--raw-output', 'delete', 'owner/repo']).kind, 'write')
+    assert.equal(classifyCommand(['repo', '--raw-output', 'webhook', 'create', 'owner/repo']).kind, 'write')
+    assert.equal(classifyCommand(['auth', '--raw-output', 'token']).kind, 'denied')
+    assert.equal(classifyCommand(['pr', '--raw-output', 'list']).kind, 'read')
+    assert.equal(classifyCommand(['repo', 'webhook', '--raw-output', 'list']).kind, 'read')
+  })
+
+  it('does not let an inline boolean global flag hide the command', () => {
+    // pflag accepts `--flag=true`, so the name before `=` has to decide.
+    assert.equal(classifyCommand(['--raw-output=true', 'pr', 'merge', 'owner/repo', '1']).kind, 'write')
+    assert.equal(classifyCommand(['--raw-output=1', 'repo', 'delete', 'owner/repo']).kind, 'write')
+    assert.equal(classifyCommand(['auth', '--raw-output=true', 'token']).kind, 'denied')
+    assert.equal(classifyCommand(['--base-url=https://api.example', 'repo', 'list']).kind, 'read')
+  })
+
+  it('fails closed on an unknown flag before the command', () => {
+    assert.equal(classifyCommand(['--verbose', 'pr', 'merge', 'owner/repo', '1']).kind, 'write')
+  })
+
   it('treats an unknown command as a state change', () => {
     assert.equal(kind(['frobnicate', 'now']), 'write')
     assert.equal(kind(['pr', 'unknown-verb']), 'write')
