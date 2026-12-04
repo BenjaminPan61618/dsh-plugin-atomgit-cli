@@ -138,6 +138,13 @@ describe('classifyCommand', () => {
     assert.equal(classifyCommand(['--verbose', 'pr', 'merge', 'owner/repo', '1']).kind, 'write')
   })
 
+  it('treats the version shorthand as a read', () => {
+    assert.equal(classifyCommand(['-v']).kind, 'read')
+    assert.equal(classifyCommand(['--version']).kind, 'read')
+    assert.equal(classifyCommand(['-h']).kind, 'read')
+    assert.deepEqual(readCommandPath(['-v']), [])
+  })
+
   it('treats an unknown command as a state change', () => {
     assert.equal(kind(['frobnicate', 'now']), 'write')
     assert.equal(kind(['pr', 'unknown-verb']), 'write')
